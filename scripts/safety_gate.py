@@ -34,10 +34,12 @@ REQUIRED_SEATED_CHECKS = (
     "ten_minute_seated_symptom_free",
 )
 
+
 def load_safety_log(path: Path) -> dict[str, Any]:
     """Read safety inspection record from a JSON file."""
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
+
 
 def evaluate_safety_log(data: dict[str, Any]) -> dict[str, Any]:
     """Evaluate safety inspection data against safety gate rules.
@@ -100,6 +102,7 @@ def evaluate_safety_log(data: dict[str, Any]) -> dict[str, Any]:
         "failures": failures,
     }
 
+
 def render_safety_report(summary: dict[str, Any]) -> str:
     """Render human-readable text report for safety gate evaluation."""
     status = "PASS" if summary["safety_gate_passed"] else "FAIL"
@@ -115,6 +118,7 @@ def render_safety_report(summary: dict[str, Any]) -> str:
         for f in summary["failures"]:
             lines.append(f"  - {f}")
     return "\n".join(lines)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate passive privacy visor safety gates.")
@@ -133,6 +137,7 @@ def main() -> None:
 
     if not summary["safety_gate_passed"]:
         raise SystemExit(1)
+
 
 if __name__ == "__main__":
     main()
