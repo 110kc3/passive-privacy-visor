@@ -1,5 +1,6 @@
 from pathlib import Path
-import tempfile
+import subprocess
+import sys
 import unittest
 
 from scripts.safety_gate import (
@@ -7,6 +8,9 @@ from scripts.safety_gate import (
     load_safety_log,
     render_safety_report,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+SYNTHETIC_LOG = ROOT / "tests" / "fixtures" / "synthetic-safety-log.json"
 
 
 class SafetyGateTests(unittest.TestCase):
@@ -77,12 +81,36 @@ class SafetyGateTests(unittest.TestCase):
         self.assertFalse(res["safety_gate_passed"])
         self.assertTrue(any("Reported wearer symptoms detected" in f for f in res["failures"]))
 
-    def test_load_and_evaluate_reference_file(self):
-        ref_path = Path(__file__).resolve().parents[1] / "data" / "reference-safety-log-r1.json"
-        self.assertTrue(ref_path.exists())
-        data = load_safety_log(ref_path)
-        res = evaluate_safety_log(data)
-        self.assertTrue(res["safety_gate_passed"])
+    def test_synthetic_fixture_is_never_cleared(self):
+        res = evaluate_safety_log(load_safety_log(SYNTHETIC_LOG))
+        self.assertTrue(res["checks_satisfied"])
+        self.assertTrue(res["synthetic"])
+        self.assertFalse(res["safety_gate_passed"])
+        report = render_safety_report(res)
+        self.assertIn("SYNTHETIC TEST DATA", report)
+        self.assertNotIn("PASS", report)
+        self.assertNotIn("CLEARED FOR TESTING", report)
+
+    def test_synthetic_label_blocks_gate_without_the_flag(self):
+        payload = {**self.valid_payload, "inspector": "SYNTHETIC - no inspector"}
+        self.assertFalse(evaluate_safety_log(payload)["safety_gate_passed"])
+
+    def test_empty_template_is_rejected_as_a_real_log(self):
+        res = evaluate_safety_log(load_safety_log(ROOT / "templates" / "safety-log.json"))
+        self.assertFalse(res["synthetic"])
+        self.assertFalse(res["safety_gate_passed"])
+        self.assertEqual(len(res["failures"]), 16)
+
+    def test_command_exits_with_synthetic_code(self):
+        for command in (["scripts/safety_gate.py"], ["-m", "scripts.safety_gate"]):
+            for options in ([], ["--json"]):
+                result = subprocess.run(
+                    [sys.executable, *command, str(SYNTHETIC_LOG), *options],
+                    cwd=ROOT, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertNotIn("PASS", result.stdout)
+                self.assertNotIn('"safety_gate_passed": true', result.stdout)
 
 
 if __name__ == "__main__":

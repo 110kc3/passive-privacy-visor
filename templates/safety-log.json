@@ -1,0 +1,26 @@
+{
+  "revision": "",
+  "inspector": "",
+  "date": "",
+  "mechanical_checks": {
+    "no_added_material_in_eye_corridor": false,
+    "exterior_seams_and_knots": false,
+    "unmodified_faceguard_structure": false,
+    "no_hazardous_fasteners": false,
+    "flip_up_cycles_20_without_catching": false,
+    "secure_strap_attachment": false
+  },
+  "visibility_checks": {
+    "phone_text_legible_each_eye": false,
+    "finger_count_at_1m_3m_and_periphery": false,
+    "floor_objects_visible_1m_2m": false,
+    "extreme_gaze_no_intrusion": false,
+    "normal_removal_without_snag": false
+  },
+  "seated_wear_tests": {
+    "one_minute_seated_symptom_free": false,
+    "ten_minute_seated_symptom_free": false,
+    "reported_symptoms": []
+  },
+  "notes": ""
+}

@@ -1,4 +1,6 @@
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -9,6 +11,9 @@ from scripts.evaluate_results import (
     parse_bool,
     render_report,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+SYNTHETIC_RESULTS = ROOT / "tests" / "fixtures" / "synthetic-results.csv"
 
 
 class EvaluateResultsTests(unittest.TestCase):
@@ -98,17 +103,34 @@ class EvaluateResultsTests(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["test_id"], "D1")
 
-    def test_reference_results_r1_passes_gate(self):
-        ref_path = Path(__file__).resolve().parents[1] / "data" / "reference-results-r1.csv"
-        self.assertTrue(ref_path.exists())
-        rows = load_results_csv(ref_path)
+    def test_synthetic_fixture_is_never_accepted(self):
+        rows = load_results_csv(SYNTHETIC_RESULTS)
         self.assertEqual(len(rows), 16)
+        for row in rows:
+            self.assertEqual(row["synthetic"], "true")
+            self.assertEqual(row["date"], "SYNTHETIC")
         summary = evaluate_results(rows, min_score_target=2.0)
-        self.assertTrue(summary["gate_passed"])
-        self.assertGreaterEqual(summary["average_disruption_score"], 2.0)
-        self.assertEqual(len(summary["safety_failures"]), 0)
-        self.assertEqual(len(summary["missing_matrix_ids"]), 0)
-        self.assertEqual(len(summary["unpaired_test_ids"]), 0)
+        self.assertTrue(summary["criteria_satisfied"])
+        self.assertTrue(summary["synthetic"])
+        self.assertFalse(summary["gate_passed"])
+        report = render_report(summary)
+        self.assertIn("SYNTHETIC TEST DATA", report)
+        self.assertNotIn("PASS", report)
+
+    def test_one_synthetic_row_blocks_acceptance(self):
+        rows = load_results_csv(SYNTHETIC_RESULTS)
+        real_rows = [{**row, "synthetic": "", "date": "x", "build_revision": "x"} for row in rows]
+        self.assertTrue(evaluate_results(real_rows)["gate_passed"])
+        self.assertFalse(evaluate_results([*real_rows[1:], rows[0]])["gate_passed"])
+
+    def test_command_exits_with_synthetic_code(self):
+        for command in (["scripts/evaluate_results.py"], ["-m", "scripts.evaluate_results"]):
+            result = subprocess.run(
+                [sys.executable, *command, str(SYNTHETIC_RESULTS)],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertNotIn("PASS", result.stdout)
 
 
 if __name__ == "__main__":

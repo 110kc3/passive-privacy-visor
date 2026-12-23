@@ -9,9 +9,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.synthetic_data import SYNTHETIC_EXIT_CODE, is_marked_synthetic
 
 REQUIRED_MATRIX_IDS = ("D1", "D2", "I1", "I2", "F1", "F2", "W1", "M1")
 
@@ -89,7 +95,8 @@ def evaluate_results(
         else 0.0
     )
 
-    passed = (
+    synthetic = any(is_marked_synthetic(row, ("date", "build_revision")) for row in rows)
+    criteria_satisfied = (
         len(missing_matrix) == 0
         and len(unpaired) == 0
         and len(safety_failures) == 0
@@ -104,12 +111,25 @@ def evaluate_results(
         "safety_failures": safety_failures,
         "average_disruption_score": round(avg_score, 2),
         "target_score": min_score_target,
-        "gate_passed": passed,
+        "synthetic": synthetic,
+        "criteria_satisfied": criteria_satisfied,
+        "gate_passed": criteria_satisfied and not synthetic,
     }
+
+
+def render_synthetic_report(eval_summary: dict[str, Any]) -> str:
+    return "\n".join([
+        "SYNTHETIC TEST DATA - NO CAMERA OR SAFETY RESULT",
+        "  These rows are invented. No visor was built and no recording exists.",
+        f"  Evaluator check only: {eval_summary['total_rows']} invented rows read.",
+        "  Result: NOT ACCEPTED - do not use as evidence",
+    ])
 
 
 def render_report(eval_summary: dict[str, Any]) -> str:
     """Format evaluation summary as a human-readable text report."""
+    if eval_summary["synthetic"]:
+        return render_synthetic_report(eval_summary)
     status = "PASS" if eval_summary["gate_passed"] else "FAIL"
     lines = [
         f"Acceptance Gate Evaluation: {status}",
@@ -135,6 +155,8 @@ def main() -> None:
     rows = load_results_csv(args.results_csv)
     summary = evaluate_results(rows, min_score_target=args.target_avg)
     print(render_report(summary))
+    if summary["synthetic"]:
+        raise SystemExit(SYNTHETIC_EXIT_CODE)
     if not summary["gate_passed"]:
         raise SystemExit(1)
 

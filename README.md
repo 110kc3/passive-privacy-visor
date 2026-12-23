@@ -6,7 +6,7 @@ An eye-safe, entirely passive wearable mask designed to disrupt automated facial
 
 This is **not** an invisibility device and does not guarantee anonymity or defeat every face-recognition system. A camera may still identify someone from exposed features, body shape, clothing, voice, location, or gait. The effect depends on the camera, distance, focus, compression, and lighting.
 
-The sourced design is complete, but it has not yet been physically built or safety-certified. Validate the first unit while seated and with a helper, following [the safety rules](docs/safety.md), before considering any further use.
+The sourced design is complete, but it has not yet been physically built or safety-certified. This repository contains no real safety or camera results: the files in `tests/fixtures/` are invented test data. Validate the first unit while seated and with a helper, following [the safety rules](docs/safety.md), before considering any further use.
 
 ## Highlights
 

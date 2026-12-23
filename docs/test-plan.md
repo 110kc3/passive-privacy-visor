@@ -72,6 +72,10 @@ Automated acceptance verification can be performed with the evaluation tool:
 python -m scripts.evaluate_results path/to/results.csv [--target-avg 2.0]
 ```
 
+No real camera results exist in this repository. The file
+[`tests/fixtures/synthetic-results.csv`](../tests/fixtures/synthetic-results.csv) contains **invented values** that only
+test the tool. The tool never accepts a file that has a synthetic row and exits with code 2.
+
 ## Data hygiene
 
 Store only the footage needed for comparison. Get explicit permission before sharing a participant's face. Crop or blur bystanders and remove location metadata before publishing results.

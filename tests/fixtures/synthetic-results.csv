@@ -1,0 +1,17 @@
+synthetic,date,build_revision,test_id,baseline_or_visor,camera_device,camera_direction,resolution,frame_rate_fps,distance_m,lighting,camera_light,tulle_angle_deg,face_box_seen,landmark_disruption_0_to_3,visibility_pass,comfort_pass,notes,next_safe_change
+true,SYNTHETIC,SYNTHETIC,D1,baseline,SYNTHETIC,rear,1920x1080,30,1,diffuse_daylight,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,D1,visor,SYNTHETIC,rear,1920x1080,30,1,diffuse_daylight,off,5,false,2,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,D2,baseline,SYNTHETIC,rear,1920x1080,30,3,diffuse_daylight,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,D2,visor,SYNTHETIC,rear,1920x1080,30,3,diffuse_daylight,off,5,false,3,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,I1,baseline,SYNTHETIC,rear,1920x1080,30,1,indoor_ambient,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,I1,visor,SYNTHETIC,rear,1920x1080,30,1,indoor_ambient,off,5,false,2,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,I2,baseline,SYNTHETIC,rear,1920x1080,30,3,indoor_ambient,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,I2,visor,SYNTHETIC,rear,1920x1080,30,3,indoor_ambient,off,5,false,3,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,F1,baseline,SYNTHETIC,rear,1920x1080,30,1,indoor_ambient,on,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,F1,visor,SYNTHETIC,rear,1920x1080,30,1,indoor_ambient,on,5,false,2,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,F2,baseline,SYNTHETIC,rear,1920x1080,30,3,indoor_ambient,on,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,F2,visor,SYNTHETIC,rear,1920x1080,30,3,indoor_ambient,on,5,false,3,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,W1,baseline,SYNTHETIC,front,1280x720,30,0.6,indoor_ambient,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,W1,visor,SYNTHETIC,front,1280x720,30,0.6,indoor_ambient,off,5,false,2,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,M1,baseline,SYNTHETIC,front,1920x1080,30,0.5,indoor_ambient,off,0,true,0,true,true,invented test value; no recording exists,none
+true,SYNTHETIC,SYNTHETIC,M1,visor,SYNTHETIC,front,1920x1080,30,0.5,indoor_ambient,off,5,false,2,true,true,invented test value; no recording exists,none

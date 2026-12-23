@@ -9,8 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.synthetic_data import SYNTHETIC_EXIT_CODE, is_marked_synthetic
 
 REQUIRED_MECHANICAL_CHECKS = (
     "no_added_material_in_eye_corridor",
@@ -92,19 +98,33 @@ def evaluate_safety_log(data: dict[str, Any]) -> dict[str, Any]:
     if symptoms:
         failures.append(f"Reported wearer symptoms detected: {symptoms}")
 
-    passed = len(failures) == 0
+    synthetic = is_marked_synthetic(data, ("revision", "inspector", "date"))
+    checks_satisfied = len(failures) == 0
 
     return {
         "revision": revision,
         "inspector": inspector,
         "date": date_str,
-        "safety_gate_passed": passed,
+        "synthetic": synthetic,
+        "checks_satisfied": checks_satisfied,
+        "safety_gate_passed": checks_satisfied and not synthetic,
         "failures": failures,
     }
 
 
+def render_synthetic_report(summary: dict[str, Any]) -> str:
+    return "\n".join([
+        "=== SYNTHETIC TEST DATA - NO SAFETY RESULT ===",
+        "This log is invented. No visor was built, inspected or worn.",
+        f"Evaluator check only: {len(summary['failures'])} rule violations found in the invented values.",
+        "Result:    NOT CLEARED - DO NOT USE AS EVIDENCE",
+    ])
+
+
 def render_safety_report(summary: dict[str, Any]) -> str:
     """Render human-readable text report for safety gate evaluation."""
+    if summary["synthetic"]:
+        return render_synthetic_report(summary)
     status = "PASS" if summary["safety_gate_passed"] else "FAIL"
     lines = [
         f"=== Safety Gate Evaluation: {status} ===",
@@ -135,6 +155,8 @@ def main() -> None:
     else:
         print(render_safety_report(summary))
 
+    if summary["synthetic"]:
+        raise SystemExit(SYNTHETIC_EXIT_CODE)
     if not summary["safety_gate_passed"]:
         raise SystemExit(1)
 

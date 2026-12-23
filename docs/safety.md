@@ -25,11 +25,15 @@ Perform these checks in a well-lit, uncluttered room while seated, first with th
 
 Failure of any check means stop and enlarge/remove material. Passing this informal gate does not certify the device.
 
-Mechanical and visibility safety checklists can be logged and verified using the automated safety gate tool:
+Copy [`templates/safety-log.json`](../templates/safety-log.json), fill it in from your own inspection, and check it with the safety gate tool:
 
 ```bash
-python -m scripts.safety_gate data/reference-safety-log-r1.json
+python -m scripts.safety_gate path/to/your-safety-log.json
 ```
+
+No real safety log exists in this repository, because no visor has been built. The file
+[`tests/fixtures/synthetic-safety-log.json`](../tests/fixtures/synthetic-safety-log.json) contains **invented values** that
+only test the tool. The tool refuses to clear a log that is marked synthetic and exits with code 2.
 
 ## Where not to wear it
 

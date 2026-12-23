@@ -1,7 +1,9 @@
 {
-  "revision": "R1-A5",
-  "inspector": "Lead Fabricator",
-  "date": "2026-09-02",
+  "synthetic": true,
+  "synthetic_notice": "Invented test data for the evaluator. No visor was built, inspected or worn. This is not a safety result.",
+  "revision": "SYNTHETIC",
+  "inspector": "SYNTHETIC - no inspector",
+  "date": "SYNTHETIC - no inspection",
   "mechanical_checks": {
     "no_added_material_in_eye_corridor": true,
     "exterior_seams_and_knots": true,
@@ -21,6 +23,5 @@
     "one_minute_seated_symptom_free": true,
     "ten_minute_seated_symptom_free": true,
     "reported_symptoms": []
-  },
-  "notes": "R1 overlay fitted with 6 hook-and-loop straps. No knots or sharp edges inside carrier. Flip-up clears brow freely."
+  }
 }
