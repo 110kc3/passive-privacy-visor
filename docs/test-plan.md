@@ -72,6 +72,8 @@ Automated acceptance verification can be performed with the evaluation tool:
 python -m scripts.evaluate_results path/to/results.csv [--target-avg 2.0]
 ```
 
+Each visor row must have a disruption score. The tool rejects a file with a blank visor score.
+
 No real camera results exist in this repository. The file
 [`tests/fixtures/synthetic-results.csv`](../tests/fixtures/synthetic-results.csv) contains **invented values** that only
 test the tool. The tool never accepts a file that has a synthetic row and exits with code 2.

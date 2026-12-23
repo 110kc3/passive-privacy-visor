@@ -31,6 +31,9 @@ Copy [`templates/safety-log.json`](../templates/safety-log.json), fill it in fro
 python -m scripts.safety_gate path/to/your-safety-log.json
 ```
 
+The tool clears a log only when each check is the JSON value `true` and `reported_symptoms` is an empty list (`[]`). Text such as
+`"true"`, a missing field or an empty identity field is a failure.
+
 No real safety log exists in this repository, because no visor has been built. The file
 [`tests/fixtures/synthetic-safety-log.json`](../tests/fixtures/synthetic-safety-log.json) contains **invented values** that
 only test the tool. The tool refuses to clear a log that is marked synthetic and exits with code 2.

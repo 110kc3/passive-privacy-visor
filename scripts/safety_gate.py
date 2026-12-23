@@ -47,7 +47,39 @@ def load_safety_log(path: Path) -> dict[str, Any]:
         return json.load(handle)
 
 
-def evaluate_safety_log(data: dict[str, Any]) -> dict[str, Any]:
+def read_required_text(data: dict[str, Any], field: str, failures: list[str]) -> str:
+    value = data.get(field)
+    if not isinstance(value, str) or not value.strip():
+        failures.append(f"Missing or empty '{field}'")
+        return ""
+    return value.strip()
+
+
+def read_section(data: dict[str, Any], name: str, failures: list[str]) -> dict[str, Any]:
+    section = data.get(name, {})
+    if not isinstance(section, dict):
+        failures.append(f"'{name}' must be a dictionary")
+        return {}
+    return section
+
+
+def require_checks(
+    section: dict[str, Any], checks: tuple[str, ...], label: str, failures: list[str]
+) -> None:
+    for check in checks:
+        if section.get(check) is not True:
+            failures.append(f"{label} failed: '{check}'")
+
+
+def require_no_symptoms(seated: dict[str, Any], failures: list[str]) -> None:
+    symptoms = seated.get("reported_symptoms")
+    if not isinstance(symptoms, list):
+        failures.append("'reported_symptoms' must be a list; use [] when there are no symptoms")
+    elif symptoms:
+        failures.append(f"Reported wearer symptoms detected: {symptoms}")
+
+
+def evaluate_safety_log(log: Any) -> dict[str, Any]:
     """Evaluate safety inspection data against safety gate rules.
 
     Checks:
@@ -57,46 +89,23 @@ def evaluate_safety_log(data: dict[str, Any]) -> dict[str, Any]:
     - All seated duration tests are true and reported symptoms list is empty.
     """
     failures: list[str] = []
+    data = log if isinstance(log, dict) else {}
+    if not isinstance(log, dict):
+        failures.append("The safety log must be a JSON object")
 
-    revision = str(data.get("revision", "")).strip()
-    if not revision:
-        failures.append("Missing or empty 'revision'")
+    revision = read_required_text(data, "revision", failures)
+    inspector = read_required_text(data, "inspector", failures)
+    date_str = read_required_text(data, "date", failures)
 
-    inspector = str(data.get("inspector", "")).strip()
-    if not inspector:
-        failures.append("Missing or empty 'inspector'")
+    mechanical = read_section(data, "mechanical_checks", failures)
+    require_checks(mechanical, REQUIRED_MECHANICAL_CHECKS, "Mechanical check", failures)
 
-    date_str = str(data.get("date", "")).strip()
-    if not date_str:
-        failures.append("Missing or empty 'date'")
+    visibility = read_section(data, "visibility_checks", failures)
+    require_checks(visibility, REQUIRED_VISIBILITY_CHECKS, "Visibility check", failures)
 
-    mech = data.get("mechanical_checks", {})
-    if not isinstance(mech, dict):
-        failures.append("'mechanical_checks' must be a dictionary")
-        mech = {}
-    for check in REQUIRED_MECHANICAL_CHECKS:
-        if not bool(mech.get(check)):
-            failures.append(f"Mechanical check failed: '{check}'")
-
-    vis = data.get("visibility_checks", {})
-    if not isinstance(vis, dict):
-        failures.append("'visibility_checks' must be a dictionary")
-        vis = {}
-    for check in REQUIRED_VISIBILITY_CHECKS:
-        if not bool(vis.get(check)):
-            failures.append(f"Visibility check failed: '{check}'")
-
-    seated = data.get("seated_wear_tests", {})
-    if not isinstance(seated, dict):
-        failures.append("'seated_wear_tests' must be a dictionary")
-        seated = {}
-    for check in REQUIRED_SEATED_CHECKS:
-        if not bool(seated.get(check)):
-            failures.append(f"Seated duration check failed: '{check}'")
-
-    symptoms = seated.get("reported_symptoms", [])
-    if symptoms:
-        failures.append(f"Reported wearer symptoms detected: {symptoms}")
+    seated = read_section(data, "seated_wear_tests", failures)
+    require_checks(seated, REQUIRED_SEATED_CHECKS, "Seated duration check", failures)
+    require_no_symptoms(seated, failures)
 
     synthetic = is_marked_synthetic(data, ("revision", "inspector", "date"))
     checks_satisfied = len(failures) == 0

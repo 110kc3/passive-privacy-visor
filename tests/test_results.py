@@ -91,6 +91,49 @@ class EvaluateResultsTests(unittest.TestCase):
         self.assertEqual(len(summary["safety_failures"]), 1)
         self.assertEqual(summary["safety_failures"][0]["test_id"], "D1")
 
+    def scored_matrix(self, visor_scores):
+        rows = []
+        for tid, visor_score in zip(REQUIRED_MATRIX_IDS, visor_scores, strict=True):
+            for kind, score in (("baseline", "0"), ("visor", visor_score)):
+                rows.append({
+                    "test_id": tid,
+                    "baseline_or_visor": kind,
+                    "visibility_pass": "true",
+                    "comfort_pass": "true",
+                    "landmark_disruption_0_to_3": score,
+                })
+        return rows
+
+    def test_blank_visor_scores_block_acceptance(self):
+        for visor_scores in (["3", *[""] * 7], [*["3"] * 7, "  "]):
+            with self.subTest(visor_scores=visor_scores):
+                summary = evaluate_results(self.scored_matrix(visor_scores))
+                self.assertFalse(summary["gate_passed"])
+                self.assertIn("M1", summary["missing_score_test_ids"])
+                report = render_report(summary)
+                self.assertIn("Acceptance Gate Evaluation: FAIL", report)
+                self.assertIn("Visor trials without a score", report)
+
+    def test_missing_score_column_blocks_acceptance(self):
+        rows = self.scored_matrix(["3"] * 8)
+        for row in rows:
+            del row["landmark_disruption_0_to_3"]
+        summary = evaluate_results(rows, min_score_target=0.0)
+        self.assertFalse(summary["gate_passed"])
+        self.assertEqual(summary["missing_score_test_ids"], list(REQUIRED_MATRIX_IDS))
+
+    def test_short_csv_row_counts_as_a_missing_score(self):
+        rows = self.scored_matrix(["3"] * 8)
+        header = list(rows[0])
+        lines = [",".join(header), *(",".join(row.values()) for row in rows)]
+        lines[-1] = lines[-1].rsplit(",", 1)[0]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "short.csv"
+            csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            summary = evaluate_results(load_results_csv(csv_path))
+        self.assertFalse(summary["gate_passed"])
+        self.assertEqual(summary["missing_score_test_ids"], ["M1"])
+
     def test_load_results_csv(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             csv_path = Path(tmpdir) / "test.csv"

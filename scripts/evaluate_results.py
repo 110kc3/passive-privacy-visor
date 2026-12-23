@@ -30,7 +30,7 @@ def parse_bool(value: str) -> bool:
 def load_results_csv(path: Path) -> list[dict[str, str]]:
     """Read a test-results CSV file and return list of rows as dicts."""
     with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
+        reader = csv.DictReader(handle, restval="")
         return [row for row in reader if any(v.strip() for v in row.values())]
 
 
@@ -43,6 +43,7 @@ def evaluate_results(
     Criteria (from docs/test-plan.md and docs/implementation-plan.md):
     - All matrix test IDs must have paired baseline and visor records.
     - Visibility and comfort checks must pass for all visor trials.
+    - Every visor trial must have a landmark disruption score.
     - Average landmark disruption on visor trials must meet or exceed min_score_target.
     """
     by_test_id: dict[str, dict[str, dict[str, str]]] = {}
@@ -66,6 +67,7 @@ def evaluate_results(
 
     safety_failures: list[dict[str, str]] = []
     visor_disruption_scores: list[int] = []
+    missing_scores: list[str] = []
 
     for row in rows:
         kind = row.get("baseline_or_visor", "").strip().lower()
@@ -80,7 +82,9 @@ def evaluate_results(
                     "comfort_pass": str(comf_pass),
                 })
             score_str = row.get("landmark_disruption_0_to_3", "").strip()
-            if score_str:
+            if not score_str:
+                missing_scores.append(tid)
+            else:
                 try:
                     score = int(score_str)
                     if not (0 <= score <= 3):
@@ -100,6 +104,7 @@ def evaluate_results(
         len(missing_matrix) == 0
         and len(unpaired) == 0
         and len(safety_failures) == 0
+        and len(missing_scores) == 0
         and avg_score >= min_score_target
     )
 
@@ -109,6 +114,7 @@ def evaluate_results(
         "missing_matrix_ids": missing_matrix,
         "unpaired_test_ids": unpaired,
         "safety_failures": safety_failures,
+        "missing_score_test_ids": missing_scores,
         "average_disruption_score": round(avg_score, 2),
         "target_score": min_score_target,
         "synthetic": synthetic,
@@ -143,6 +149,8 @@ def render_report(eval_summary: dict[str, Any]) -> str:
         lines.append(f"  Unpaired test IDs: {', '.join(eval_summary['unpaired_test_ids'])}")
     if eval_summary["safety_failures"]:
         lines.append(f"  Safety check failures: {len(eval_summary['safety_failures'])} visor trials failed visibility or comfort")
+    if eval_summary["missing_score_test_ids"]:
+        lines.append(f"  Visor trials without a score: {', '.join(eval_summary['missing_score_test_ids'])}")
     return "\n".join(lines)
 
 
